@@ -18,7 +18,7 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: sql-server-db
     environment:
-      SA_PASSWORD: "GLMSPassword123!"
+      SA_PASSWORD: ""
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Express"
     ports:
@@ -27,7 +27,7 @@ services:
       - glms-network
     healthcheck:
       # Wait until SQL Server is actually accepting connections before API starts
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U SA -P 'GLMSPassword123!' -Q 'SELECT 1' -No"]
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U SA -P '' -Q 'SELECT 1' -No"]
       interval: 15s
       timeout: 10s
       retries: 10
@@ -47,7 +47,7 @@ services:
       ASPNETCORE_URLS: "http://+:8080"
       # Overrides appsettings.json — "GLMSDb" matches GetConnectionString("GLMSDb") in your Program.cs
       # Uses Docker service name "sql-server-db" as the SQL Server hostname
-      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=GLMSPassword123!;TrustServerCertificate=True;"
+      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=;TrustServerCertificate=True;"
     ports:
       - "5110:8080"                     # http://localhost:5110 on host → matches your dev URL
     depends_on:
@@ -73,9 +73,9 @@ services:
       # Uses Docker service name "glms-backend-api" as the API hostname
       ApiBaseUrl: "http://glms-backend-api:8080"
       # Web app also needs DB access (for its own ApplicationDbContext)
-      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=GLMSPassword123!;TrustServerCertificate=True;"
-      Firebase__ApiKey: "AIzaSyBsSBO0GRvqOlH6GFci5P1BXQXJDGths4g"
-      CurrencyApi__ApiKey: "19a8d5801456dc10ab3aeef5"
+      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=;TrustServerCertificate=True;"
+      Firebase__ApiKey: ""
+      CurrencyApi__ApiKey: ""
   
     ports:
       - "5202:8080"                     # http://localhost:5202 on host → matches your dev URL
