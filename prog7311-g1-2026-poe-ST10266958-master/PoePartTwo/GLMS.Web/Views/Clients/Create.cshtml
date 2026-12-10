@@ -1,0 +1,61 @@
+@model GLMS.Web.Models.Client
+
+<div class="page-header mb-4">
+    <p class="page-eyebrow">Clients</p>
+    <h2 class="mb-1">Create Client</h2>
+    <p class="text-muted mb-0">Add a new logistics client profile into the system</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="form-page-card">
+
+            <form asp-action="Create">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <div class="input-group-wrapper">
+                            <i class="bi bi-building input-icon"></i>
+                            <input asp-for="Name" class="form-control"
+                                   placeholder="Enter client name..." />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ContactDetails" class="form-label"></label>
+                        <div class="input-group-wrapper">
+                            <i class="bi bi-person-lines-fill input-icon"></i>
+                            <input asp-for="ContactDetails" class="form-control"
+                                   placeholder="Email or phone..." />
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Region" class="form-label"></label>
+                        <div class="input-group-wrapper">
+                            <i class="bi bi-geo-alt input-icon"></i>
+                            <input asp-for="Region" class="form-control"
+                                   placeholder="Operating region..." />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Save Client
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+@model IEnumerable<GLMS.Web.Models.Contract>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Contract Portfolio</h2>
+    <a asp-action="Create" class="btn btn-success">New Contract</a>
+</div>
+
+<!-- Vibrant Filter Bar -->
+<div class="p-4 rounded-4 mb-4" style="background: #f8fafc; border: 1px solid var(--border);">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select" asp-items="Html.GetEnumSelectList<GLMS.Web.Models.ContractStatus>()">
+                <option value="">All Statuses</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="startDate" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary px-4 rounded-pill">Apply Filters</button>
+            <a asp-action="Index" class="btn btn-link text-muted">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Lifecycle</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Document</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model) {
+                <tr>
+                    <td class="fw-bold">@item.Client?.Name</td>
+                    <td class="text-muted">@item.StartDate.ToShortDateString() - @item.EndDate.ToShortDateString()</td>
+                    <td><span class="fw-600">@item.ServiceLevel</span></td>
+                    <td><span class="badge bg-success">@item.Status</span></td>
+                    <td>
+                        @if(!string.IsNullOrEmpty(item.SignedAgreementPath)) {
+                            <a href="@item.SignedAgreementPath" class="text-primary fw-bold"><i class="bi bi-file-earmark-pdf"></i> View</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,151 @@
+﻿@model GLMS.Web.ViewModels.DashboardViewModel
+
+<div class="page-header d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <p class="page-eyebrow">Overview</p>
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="text-muted mb-0">Your logistics operations at a glance</p>
+    </div>
+    <span class="badge bg-primary px-3 py-2" style="font-size:0.78rem;">
+        <i class="bi bi-circle-fill me-1" style="font-size:0.5rem; color:#10b981;"></i>
+        Live
+    </span>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-4">
+        <div class="stats-card stat-purple">
+            <div class="stat-accent-bar"></div>
+            <div class="stats-icon"><i class="bi bi-people-fill"></i></div>
+            <h5>Total Clients</h5>
+            <div class="stat-value">@Model.TotalClients</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stats-card stat-teal">
+            <div class="stat-accent-bar"></div>
+            <div class="stats-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+            <h5>Total Contracts</h5>
+            <div class="stat-value">@Model.TotalContracts</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stats-card stat-amber">
+            <div class="stat-accent-bar"></div>
+            <div class="stats-icon"><i class="bi bi-gear-wide-connected"></i></div>
+            <h5>Total Requests</h5>
+            <div class="stat-value">@Model.TotalRequests</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4">
+
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <p class="page-eyebrow mb-1">By Status</p>
+                    <div class="chart-title">Service Requests</div>
+                </div>
+                <div style="width:44px;height:44px;border-radius:12px;background:rgba(108,71,255,0.08);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.3rem;">
+                    <i class="bi bi-pie-chart-fill"></i>
+                </div>
+            </div>
+            <canvas id="requestsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <p class="page-eyebrow mb-1">By Status</p>
+                    <div class="chart-title">Contracts</div>
+                </div>
+                <div style="width:44px;height:44px;border-radius:12px;background:rgba(0,196,167,0.08);display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:1.3rem;">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+            </div>
+            <canvas id="contractsChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const palette = ['#6c47ff', '#00c4a7', '#f59e0b', '#ff6b6b', '#3b82f6'];
+
+    const reqLabels = @Html.Raw(Json.Serialize(Model.RequestsByStatus.Select(x => x.Label)));
+    const reqData   = @Html.Raw(Json.Serialize(Model.RequestsByStatus.Select(x => x.Value)));
+    const conLabels = @Html.Raw(Json.Serialize(Model.ContractsByStatus.Select(x => x.Label)));
+    const conData   = @Html.Raw(Json.Serialize(Model.ContractsByStatus.Select(x => x.Value)));
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+    new Chart(document.getElementById('requestsChart'), {
+        type: 'doughnut',
+        data: {
+            labels: reqLabels,
+            datasets: [{
+                data: reqData,
+                backgroundColor: palette,
+                borderWidth: 3,
+                borderColor: '#fff',
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#64748b', padding: 18, usePointStyle: true, pointStyleWidth: 10 }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('contractsChart'), {
+        type: 'bar',
+        data: {
+            labels: conLabels,
+            datasets: [{
+                data: conData,
+                backgroundColor: palette,
+                borderRadius: 10,
+                borderSkipped: false,
+                barThickness: 48
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#64748b' },
+                    grid: { display: false },
+                    border: { display: false }
+                },
+                y: {
+                    ticks: { color: '#64748b', stepSize: 1 },
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+</script>
+
+}

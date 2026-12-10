@@ -1,0 +1,85 @@
+version: '3.9'
+
+# =============================================
+# Shared internal network — containers talk
+# to each other using service names as hostnames
+# e.g. "sql-server-db", "glms-backend-api"
+# =============================================
+networks:
+  glms-network:
+    driver: bridge
+
+services:
+
+  # ============================================
+  # Container 1: SQL Server Database
+  # ============================================
+  sql-server-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-server-db
+    environment:
+      SA_PASSWORD: "GLMSPassword123!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"           # Accessible on host via SSMS / Azure Data Studio
+    networks:
+      - glms-network
+    healthcheck:
+      # Wait until SQL Server is actually accepting connections before API starts
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U SA -P 'GLMSPassword123!' -Q 'SELECT 1' -No"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ============================================
+  # Container 2: GLMS Web API (Backend)
+  # Connects to sql-server-db via service name
+  # ============================================
+  glms-backend-api:
+    container_name: glms-backend-api
+    build:
+      context: .                        # Root of your solution (where both project folders live)
+      dockerfile: GLMS.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      # Overrides appsettings.json — "GLMSDb" matches GetConnectionString("GLMSDb") in your Program.cs
+      # Uses Docker service name "sql-server-db" as the SQL Server hostname
+      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=GLMSPassword123!;TrustServerCertificate=True;"
+    ports:
+      - "5110:8080"                     # http://localhost:5110 on host → matches your dev URL
+    depends_on:
+      sql-server-db:
+        condition: service_healthy      # Hard dependency: DB must be healthy before API boots
+    networks:
+      - glms-network
+
+  # ============================================
+  # Container 3: GLMS MVC Web App (Frontend)
+  # Connects to glms-backend-api via service name
+  # ============================================
+  glms-frontend-web:
+    container_name: glms-frontend-web
+    build:
+      context: .                        # Root of your solution
+      dockerfile: GLMS.Web/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      
+      # Overrides the hardcoded BaseAddress in Program.cs — reads from config key "ApiBaseUrl"
+      # Uses Docker service name "glms-backend-api" as the API hostname
+      ApiBaseUrl: "http://glms-backend-api:8080"
+      # Web app also needs DB access (for its own ApplicationDbContext)
+      ConnectionStrings__GLMSDb: "Server=sql-server-db,1433;Database=GLMSDb;User Id=SA;Password=GLMSPassword123!;TrustServerCertificate=True;"
+      Firebase__ApiKey: "AIzaSyBsSBO0GRvqOlH6GFci5P1BXQXJDGths4g"
+      CurrencyApi__ApiKey: "19a8d5801456dc10ab3aeef5"
+  
+    ports:
+      - "5202:8080"                     # http://localhost:5202 on host → matches your dev URL
+    depends_on:
+      - glms-backend-api                # Web waits for API container to start
+    networks:
+      - glms-network
